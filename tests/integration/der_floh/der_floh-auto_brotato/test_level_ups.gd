@@ -23,9 +23,14 @@ func test_the_only_weighted_kind_is_picked():
 	expect_eq(RunData.get_player_upgrades(PLAYER).back(), chosen.my_id_hash, "picked level-up")
 
 
+# Switched on from the start, the level-ups are answered as they show, so the test waits for the shop only.
 func test_several_level_ups_reach_the_shop():
 	use_setting(MOD_ID, "auto_pick_level_ups", true)
-	if not yield(_level_up_shown(3), "completed"):
+	if not yield(fresh_run(), "completed"):
+		return
+	if not yield(queue_level_ups(3), "completed"):
+		return
+	if not yield(end_wave_async(), "completed"):
 		return
 	expect(yield(await_shop(), "completed"), "the shop opened after three level-ups")
 

@@ -8,7 +8,7 @@ const MOD_ID := "der_floh-auto_brotato"
 const MANAGER_PATH := "/root/ModLoader/Oudstand-ModOptions/ModOptions"
 const SOURCE := "oudstand"
 const TOGGLES := [Settings.AUTO_RECYCLE, Settings.AUTO_TAKE, Settings.AUTO_LEVEL_UP, Settings.AUTO_NEXT_WAVE]
-const SLIDERS := [Settings.NEXT_WAVE_DELAY, Settings.NEXT_WAVE_LIMIT]
+const SLIDERS := [Settings.CHOICE_DELAY_MS, Settings.NEXT_WAVE_DELAY, Settings.NEXT_WAVE_LIMIT]
 
 var _settings: Node
 var _manager: Node
@@ -42,7 +42,7 @@ static func _options() -> Dictionary:
 		options.append({"type": "toggle", "id": key, "label": key.to_upper(), "default": Settings.DEFAULTS[key]})
 	for key in SLIDERS:
 		var number_range: Array = Settings.NUMBER_RANGES[key]
-		options.append({"type": "slider", "id": key, "label": key.to_upper(), "default": Settings.DEFAULTS[key], "min": number_range[0], "max": number_range[1], "step": 1.0, "display_as_integer": true})
+		options.append({"type": "slider", "id": key, "label": key.to_upper(), "default": Settings.DEFAULTS[key], "min": number_range[0], "max": number_range[1], "step": Settings.NUMBER_STEPS[key], "display_as_integer": true})
 	return {"tab_title": "AUTO_BROTATO", "info_text": "AUTO_BROTATO_INFO", "options": options}
 
 

@@ -119,6 +119,14 @@ static func set_auto_start_next_wave(value: bool) -> void:
 	settings().set_value(Settings.AUTO_NEXT_WAVE, value)
 
 
+static func get_choice_delay_ms() -> float:
+	return settings().get_value(Settings.CHOICE_DELAY_MS)
+
+
+static func set_choice_delay_ms(value: float) -> void:
+	settings().set_value(Settings.CHOICE_DELAY_MS, value)
+
+
 static func get_next_wave_delay() -> float:
 	return settings().get_value(Settings.NEXT_WAVE_DELAY)
 

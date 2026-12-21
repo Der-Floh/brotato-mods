@@ -15,6 +15,7 @@ const AUTO_RECYCLE := "auto_recycle_crate_items"
 const AUTO_TAKE := "auto_take_crate_items"
 const AUTO_LEVEL_UP := "auto_pick_level_ups"
 const AUTO_NEXT_WAVE := "auto_start_next_wave"
+const CHOICE_DELAY_MS := "choice_delay_ms"
 const NEXT_WAVE_DELAY := "next_wave_delay"
 const NEXT_WAVE_LIMIT := "next_wave_limit"
 const ITEM_RULES := "item_rules"
@@ -27,12 +28,19 @@ const DEFAULTS := {
 	AUTO_TAKE: false,
 	AUTO_LEVEL_UP: false,
 	AUTO_NEXT_WAVE: false,
+	CHOICE_DELAY_MS: 0.0,
 	NEXT_WAVE_DELAY: 0.0,
 	NEXT_WAVE_LIMIT: 0.0,
 }
 const NUMBER_RANGES := {
+	CHOICE_DELAY_MS: [0.0, 1000.0],
 	NEXT_WAVE_DELAY: [0.0, 10.0],
 	NEXT_WAVE_LIMIT: [0.0, 200.0],
+}
+const NUMBER_STEPS := {
+	CHOICE_DELAY_MS: 50.0,
+	NEXT_WAVE_DELAY: 1.0,
+	NEXT_WAVE_LIMIT: 1.0,
 }
 const RULE_KEYS := [ITEM_RULES, WEAPON_RULES, LEVEL_UP_WEIGHTS]
 
@@ -46,6 +54,7 @@ func _ready() -> void:
 	_save_timer.wait_time = SAVE_DELAY_SEC
 	var _connected = _save_timer.connect("timeout", self, "save_now")
 	add_child(_save_timer)
+	add_missing_defaults()
 
 
 func _exit_tree() -> void:
@@ -98,6 +107,21 @@ func set_rule_for(key: String, element_id: String, rule: Dictionary, source := "
 	else:
 		rules[element_id] = rule.duplicate(true)
 	set_rules(key, rules, source)
+
+
+## A config saved by an older version lacks the settings added since; dami's Mod Options lists only the keys
+## it finds there.
+func add_missing_defaults() -> void:
+	var config = _current_config()
+	if config == null or config.name == DEFAULT_CONFIG or not config.data is Dictionary:
+		return
+	var added := false
+	for key in DEFAULTS:
+		if not config.data.has(key):
+			config.data[key] = DEFAULTS[key]
+			added = true
+	if added:
+		_save_timer.start()
 
 
 func save_now() -> void:
@@ -153,4 +177,4 @@ static func _sanitized(key: String, value):
 	if typeof(DEFAULTS[key]) == TYPE_BOOL:
 		return bool(value)
 	var number_range: Array = NUMBER_RANGES[key]
-	return clamp(round(float(value)), number_range[0], number_range[1])
+	return clamp(stepify(float(value), NUMBER_STEPS[key]), number_range[0], number_range[1])

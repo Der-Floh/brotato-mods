@@ -30,16 +30,7 @@ func setup(settings: Node) -> void:
 	column.add_child(Widgets.title(tr("AUTO_BROTATO_LEVEL_UPS")))
 	column.add_child(Widgets.hint(tr("AUTO_BROTATO_WEIGHTS_HINT")))
 	column.add_child(_rows_scroll())
-	var buttons := HBoxContainer.new()
-	buttons.alignment = BoxContainer.ALIGN_CENTER
-	buttons.add_constant_override("separation", SEPARATION)
-	var reset := Widgets.menu_button(tr("AUTO_BROTATO_RESET"))
-	var _reset_connected = reset.connect("pressed", self, "_on_reset_pressed")
-	buttons.add_child(reset)
-	var back := Widgets.menu_button(tr("MENU_BACK"))
-	var _back_connected = back.connect("pressed", self, "emit_signal", ["back_button_pressed"])
-	buttons.add_child(back)
-	column.add_child(buttons)
+	column.add_child(_button_row())
 
 
 ## Called by the game's Menus.switch when the page opens.
@@ -71,6 +62,22 @@ func _rows_scroll() -> ScrollContainer:
 	return scroll
 
 
+func _button_row() -> HBoxContainer:
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGN_CENTER
+	buttons.add_constant_override("separation", SEPARATION)
+	_add_button(buttons, tr("AUTO_BROTATO_SET_ALL_TO_0"), "_on_set_all_to_zero_pressed")
+	_add_button(buttons, tr("AUTO_BROTATO_RESET"), "_on_reset_pressed")
+	_add_button(buttons, tr("MENU_BACK"), "emit_signal", ["back_button_pressed"])
+	return buttons
+
+
+func _add_button(row: Control, text: String, method: String, binds := []) -> void:
+	var button := Widgets.menu_button(text)
+	var _connected = button.connect("pressed", self, method, binds)
+	row.add_child(button)
+
+
 func _update_rows() -> void:
 	var kinds: Array = Catalog.upgrade_kinds()
 	var upgrade_ids := []
@@ -86,7 +93,7 @@ func _update_rows() -> void:
 
 
 func _weight_row(upgrade_id: String, upgrade) -> HBoxContainer:
-	var weight_row := Widgets.slider_row(_kind_name(upgrade), 0.0, float(Rules.DEFAULT_WEIGHT), WEIGHT_STEP)
+	var weight_row := Widgets.slider_row(_kind_name(upgrade), float(Rules.NEVER_WEIGHT), float(Rules.DEFAULT_WEIGHT), WEIGHT_STEP)
 	var icon := TextureRect.new()
 	icon.texture = upgrade.get_icon() if upgrade.has_method("get_icon") else upgrade.icon
 	icon.expand = true
@@ -128,6 +135,15 @@ func _on_weight_changed(value: float, upgrade_id: String) -> void:
 	var weights: Dictionary = _settings.get_rules(Settings.LEVEL_UP_WEIGHTS)
 	weights[upgrade_id] = value
 	_settings.set_rules(Settings.LEVEL_UP_WEIGHTS, weights, SOURCE)
+
+
+## Only the listed kinds: one that shows up later, for example from a mod installed afterwards, starts at 100.
+func _on_set_all_to_zero_pressed() -> void:
+	var weights: Dictionary = _settings.get_rules(Settings.LEVEL_UP_WEIGHTS)
+	for upgrade_id in _rows:
+		weights[upgrade_id] = float(Rules.NEVER_WEIGHT)
+	_settings.set_rules(Settings.LEVEL_UP_WEIGHTS, weights, SOURCE)
+	_refresh()
 
 
 func _on_reset_pressed() -> void:

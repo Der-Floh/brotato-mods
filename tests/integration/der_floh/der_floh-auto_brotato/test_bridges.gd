@@ -24,13 +24,30 @@ func test_dami_shows_changes_made_elsewhere():
 	expect_eq(tree.root.get_node(DAMI_INTERFACE).get_settings(MOD_ID).get("next_wave_delay"), 4.0, "dami's value after changing it elsewhere")
 
 
+func test_dami_lists_the_choice_delay_slider():
+	if not require_mods([DAMI]):
+		return
+	use_setting(MOD_ID, "choice_delay_ms", 300.0)
+	var listed: Dictionary = tree.root.get_node(DAMI_INTERFACE).get_settings(MOD_ID)
+	expect_eq(listed.get("choice_delay_ms"), 300.0, "dami's value")
+	expect_eq([listed.get("choice_delay_ms_min"), listed.get("choice_delay_ms_max"), listed.get("choice_delay_ms_step")], [0.0, 1000.0, 50.0], "dami's slider range and step")
+
+
 func test_oudstand_registers_once_with_the_mod_values():
 	if not require_mods([OUDSTAND]):
 		return
 	var manager = tree.root.get_node(OUDSTAND_MANAGER)
 	expect_eq(manager.get_registered_mods().count(MOD_ID), 1, "registrations")
-	for key in ["auto_recycle_crate_items", "next_wave_delay"]:
+	for key in ["auto_recycle_crate_items", "choice_delay_ms", "next_wave_delay"]:
 		expect_eq(manager.get_value(MOD_ID, key), mod(MOD_ID).call("get_" + key), "Oudstand's " + key)
+
+
+func test_oudstand_changes_to_the_choice_delay_are_saved():
+	if not require_mods([OUDSTAND]):
+		return
+	use_setting(MOD_ID, "choice_delay_ms", 0.0)
+	tree.root.get_node(OUDSTAND_MANAGER).set_value(MOD_ID, "choice_delay_ms", 450.0)
+	expect_eq(mod(MOD_ID).get_choice_delay_ms(), 450.0, "the delay after moving it in Oudstand's menu")
 
 
 func test_oudstand_changes_are_saved():

@@ -1,7 +1,7 @@
 {
     "name": "auto_brotato",
     "namespace": "der_floh",
-    "version_number": "1.0.0",
+    "version_number": "1.1.0",
     "description": "Automates the end of a wave: recycles unwanted crate items, takes wanted ones, picks level-ups by weight and starts the next wave, each switchable on its own.",
     "website_url": "https://github.com/Der-Floh/brotato-mods",
     "dependencies": [],
@@ -44,6 +44,15 @@
                         "title": "AUTO_START_NEXT_WAVE",
                         "type": "boolean",
                         "default": false
+                    },
+                    "choice_delay_ms": {
+                        "title": "CHOICE_DELAY_MS",
+                        "type": "number",
+                        "minimum": 0.0,
+                        "maximum": 1000.0,
+                        "multipleOf": 50.0,
+                        "format": "%d ms",
+                        "default": 0.0
                     },
                     "next_wave_delay": {
                         "title": "NEXT_WAVE_DELAY",

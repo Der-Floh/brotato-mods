@@ -10,6 +10,7 @@ const USER_CONFIG_PATH := "user://configs/der_floh-auto_brotato/user.json"
 func test_everything_starts_switched_off():
 	for switch in SWITCHES:
 		expect_eq(mod(MOD_ID).call("get_" + switch), false, switch)
+	expect_eq(mod(MOD_ID).get_choice_delay_ms(), 0.0, "choice_delay_ms")
 	expect_eq(mod(MOD_ID).get_next_wave_delay(), 0.0, "next_wave_delay")
 	expect_eq(mod(MOD_ID).get_next_wave_limit(), 0.0, "next_wave_limit")
 
@@ -35,6 +36,21 @@ func test_numbers_stay_in_their_range():
 	expect_eq(mod(MOD_ID).get_next_wave_delay(), 10.0, "a delay above 10 s")
 	use_setting(MOD_ID, "next_wave_limit", 2.6)
 	expect_eq(mod(MOD_ID).get_next_wave_limit(), 3.0, "a fractional wave limit")
+	use_setting(MOD_ID, "choice_delay_ms", 5000.0)
+	expect_eq(mod(MOD_ID).get_choice_delay_ms(), 1000.0, "a choice delay above 1000 ms")
+	use_setting(MOD_ID, "choice_delay_ms", 237.0)
+	expect_eq(mod(MOD_ID).get_choice_delay_ms(), 250.0, "a choice delay between two 50 ms steps")
+
+
+func test_a_config_from_an_older_version_gets_the_settings_added_since():
+	use_setting(MOD_ID, "next_wave_delay", 2.0)
+	var config = ModLoaderStore.mod_data[MOD_ID].current_config
+	if not expect_eq(config.name, "user", "current config"):
+		return
+	var _erased = config.data.erase("choice_delay_ms")
+	mod(MOD_ID).settings().add_missing_defaults()
+	expect_eq(config.data.get("choice_delay_ms"), 0.0, "the setting added since")
+	expect_eq(config.validate(), "", "validation of the completed config")
 
 
 func test_texts_are_english_whatever_the_game_language():

@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.0] – 2026-12-21
+
+### Added
+
+- A choice delay sets how long a crate item or level-up stays on screen before it is answered, from instant up to a second; it is also in dami's and Oudstand's Mod Options.
+- The level-up page has a Set all to 0 button, so no level-up is picked until you raise the ones you want.
+
+### Changed
+
+- Crate items and level-ups are answered the moment they show, one per frame, instead of about every quarter of a second; the choice delay brings back a slower pace.
+
 ## [1.0.0] – 2026-11-27
 
 ### Added

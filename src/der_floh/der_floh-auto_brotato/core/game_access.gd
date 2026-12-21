@@ -1,12 +1,13 @@
 extends Reference
 
-## Every read of the game's private members goes through here, each guarded, so a game update that renames
+## Every use of the game's private members goes through here, each guarded, so a game update that renames
 ## one quietly switches the matching automation off instead of closing the game.
 
 const WAVE_SCENE := "res://main.tscn"
 const SHOP_SCENES := ["res://ui/menus/shop/shop.tscn", "res://ui/menus/shop/coop_shop.tscn"]
 const ABYSSAL_TERRORS := "abyssal_terrors"
 const NO_CHOICE := -1
+const BUTTON_DELAY_TIMEOUT := "_on_ButtonDelayTimer_timeout"
 
 
 static func is_wave_scene(scene: Node) -> bool:
@@ -46,6 +47,13 @@ static func container(ui: Node, player_index: int) -> Node:
 
 static func is_locked(container: Node) -> bool:
 	return container._button_pressed
+
+
+## Ends the panel's 0.1 s button delay after a press early, the way its timer does; false if it is still on.
+static func end_button_delay(container: Node) -> bool:
+	if is_locked(container) and container.has_method(BUTTON_DELAY_TIMEOUT):
+		container.call(BUTTON_DELAY_TIMEOUT)
+	return not is_locked(container)
 
 
 ## Changes for every new level-up, crate, extra crate item and reroll; the item itself can't tell, because an

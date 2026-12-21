@@ -7,10 +7,7 @@ const Rules := preload("res://mods-unpacked/der_floh-auto_brotato/core/rules.gd"
 const Catalog := preload("res://mods-unpacked/der_floh-auto_brotato/core/catalog.gd")
 const Settings := preload("res://mods-unpacked/der_floh-auto_brotato/core/settings.gd")
 const MAX_PLAYERS := 4
-# A new offer is left on screen this long before it is answered.
-const SETTLE_MS := 150
-# The game drops presses during its button delay, so an unanswered press is repeated once, then the offer is
-# left to the player.
+# An unanswered press is repeated once after this long, then the offer is left to the player.
 const RETRY_MS := 1000
 const MAX_PRESSES := 2
 
@@ -19,39 +16,41 @@ var _keys := [null, null, null, null]
 var _seen_at := [0, 0, 0, 0]
 var _presses := [0, 0, 0, 0]
 var _pressed_at := [0, 0, 0, 0]
+var _next_player := 0
 
 
 func _init(settings: Node) -> void:
 	_settings = settings
 
 
-## Presses at most one button per call, which keeps the game's per-player button delay intact.
+## Presses at most one button per call, taking the players in turn, so the game and other mods finish what
+## they defer after a press before the next one.
 func tick(scene: Node) -> void:
 	var ui := GameAccess.upgrades_ui(scene)
 	if ui == null or not ui.visible:
 		return
 	var now := OS.get_ticks_msec()
-	for player_index in min(GameAccess.player_count(), MAX_PLAYERS):
+	var player_count := int(min(GameAccess.player_count(), MAX_PLAYERS))
+	for offset in player_count:
+		var player_index: int = (_next_player + offset) % player_count
 		if _answer(ui, player_index, now):
+			_next_player = (player_index + 1) % player_count
 			return
 
 
+## An offer is answered once it has been on screen for the choice delay, counted from the first frame it is
+## seen, also while the game still holds its button delay after the previous press.
 func _answer(ui: Node, player_index: int, now: int) -> bool:
 	if not GameAccess.is_choosing(ui, player_index):
 		return false
 	var container := GameAccess.container(ui, player_index)
-	if container == null or GameAccess.is_locked(container):
+	if container == null:
 		return false
-	var key := GameAccess.offer_key(ui, container, player_index) + [_settings.revision]
-	if key != _keys[player_index]:
-		_keys[player_index] = key
-		_seen_at[player_index] = now
-		_presses[player_index] = 0
-		return false
+	_track_offer(GameAccess.offer_key(ui, container, player_index) + [_settings.revision], player_index, now)
 	if not _is_due(player_index, now):
 		return false
 	var button := _choice(container, player_index)
-	if button == null:
+	if button == null or not GameAccess.end_button_delay(container):
 		return false
 	_press(button, player_index)
 	_presses[player_index] += 1
@@ -59,8 +58,16 @@ func _answer(ui: Node, player_index: int, now: int) -> bool:
 	return true
 
 
+func _track_offer(key: Array, player_index: int, now: int) -> void:
+	if key == _keys[player_index]:
+		return
+	_keys[player_index] = key
+	_seen_at[player_index] = now
+	_presses[player_index] = 0
+
+
 func _is_due(player_index: int, now: int) -> bool:
-	if now - _seen_at[player_index] < SETTLE_MS or _presses[player_index] >= MAX_PRESSES:
+	if now - _seen_at[player_index] < _settings.get_value(Settings.CHOICE_DELAY_MS) or _presses[player_index] >= MAX_PRESSES:
 		return false
 	return _presses[player_index] == 0 or now - _pressed_at[player_index] >= RETRY_MS
 

@@ -14,6 +14,7 @@ Open them in the pause menu or on the title screen with the **Auto Brotato** but
 | Take wanted crate items | Off | Takes every other crate item |
 | Pick level-ups | Off | Picks one of the offered level-ups by their weights |
 | Start the next wave | Off | Presses Go in the shop |
+| Choice delay | `0 ms` | How long each crate item and level-up stays on screen before it is answered, up to 1000 ms; `0` answers each one the moment it shows |
 | Next wave delay | `0 s` | Waits up to 10 seconds first, with a countdown above the Go button; Esc cancels it for this shop |
 | Last wave to start | `0` | Stops starting waves after this wave; `0` never stops |
 
@@ -28,6 +29,12 @@ Several crates at the end of a wave are answered one after another, and so are t
 ### Level-ups
 
 The **Level-ups** page gives every level-up a weight from `0` to `100` (default `100`), including level-ups that other mods add. When a level-up shows, one of the offered choices is picked with a chance in proportion to its weight, so with weights 80 and 20 the first is picked four times out of five. A weight of `0` is never picked, and when every offered choice has `0`, you pick yourself.
+
+**Set all to 0** sets every listed level-up to `0`, so Auto Brotato leaves them all to you until you raise the ones you want it to pick. **Reset** puts them all back to `100`.
+
+### Choice delay
+
+At the default of `0 ms`, crate items and level-ups are answered one per frame, so a whole stack is cleared in a fraction of a second once the game shows it. Raise the delay to watch each answer. The game's own pause of two seconds at the end of a wave, while your materials fly into the bag, stays as it is.
 
 ### Next wave
 

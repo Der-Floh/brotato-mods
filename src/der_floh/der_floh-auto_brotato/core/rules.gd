@@ -11,6 +11,7 @@ const MODE_RECYCLE := "recycle"
 const MODE_CURSED := "cursed"
 const MODE_CURSED_MIN := "cursed_min"
 const DEFAULT_WEIGHT := 100
+const NEVER_WEIGHT := 0
 const NO_PICK := -1
 
 
@@ -37,7 +38,7 @@ static func crate_action(wanted: bool, can_take: bool, auto_take: bool, auto_rec
 
 
 static func weight_of(weights: Dictionary, upgrade_id: String) -> int:
-	return int(clamp(round(float(weights.get(upgrade_id, DEFAULT_WEIGHT))), 0, DEFAULT_WEIGHT))
+	return int(clamp(round(float(weights.get(upgrade_id, DEFAULT_WEIGHT))), NEVER_WEIGHT, DEFAULT_WEIGHT))
 
 
 static func weight_sum(weights: Array) -> int:

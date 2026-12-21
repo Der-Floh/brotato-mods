@@ -22,7 +22,15 @@ func connect_to(tree: SceneTree) -> bool:
 		return false
 	var _from_dami = _interface.connect("setting_changed", self, "_on_dami_setting_changed")
 	var _to_dami = _settings.connect("changed", self, "_on_settings_changed")
+	_hand_values_to_dami()
 	return true
+
+
+# Also at start: dami reads the config before this mod has added the settings an older config lacks.
+func _hand_values_to_dami() -> void:
+	var mod_data = ModLoaderStore.mod_data.get(MOD_ID)
+	if mod_data != null and is_instance_valid(_interface):
+		_interface.load_config(mod_data)
 
 
 func _on_dami_setting_changed(setting_name: String, value, mod_name: String) -> void:
@@ -31,8 +39,5 @@ func _on_dami_setting_changed(setting_name: String, value, mod_name: String) -> 
 
 
 func _on_settings_changed(key: String, source: String) -> void:
-	if source == SOURCE or not Settings.DEFAULTS.has(key) or not is_instance_valid(_interface):
-		return
-	var mod_data = ModLoaderStore.mod_data.get(MOD_ID)
-	if mod_data != null:
-		_interface.load_config(mod_data)
+	if source != SOURCE and Settings.DEFAULTS.has(key):
+		_hand_values_to_dami()

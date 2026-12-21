@@ -1,6 +1,6 @@
 extends Control
 
-## The Auto Brotato page: the four switches, the next-wave sliders and the way to the two list pages.
+## The Auto Brotato page: the four switches, the sliders and the way to the two list pages.
 
 signal back_button_pressed
 signal items_button_pressed
@@ -10,13 +10,13 @@ const Widgets := preload("res://mods-unpacked/der_floh-auto_brotato/ui/widgets.g
 const Settings := preload("res://mods-unpacked/der_floh-auto_brotato/core/settings.gd")
 const SOURCE := "page"
 const SWITCHES := [Settings.AUTO_RECYCLE, Settings.AUTO_TAKE, Settings.AUTO_LEVEL_UP, Settings.AUTO_NEXT_WAVE]
+const SLIDERS := [Settings.CHOICE_DELAY_MS, Settings.NEXT_WAVE_DELAY, Settings.NEXT_WAVE_LIMIT]
 const CONTENT_WIDTH := 1100
 const SEPARATION := 16
 
 var _settings: Node
 var _switches := {}
-var _delay: Dictionary
-var _limit: Dictionary
+var _sliders := {}
 var _refreshing := false
 
 
@@ -30,8 +30,8 @@ func setup(settings: Node) -> void:
 		var _connected = check.connect("toggled", self, "_on_switch_toggled", [key])
 		_switches[key] = check
 		column.add_child(check)
-	_delay = _add_slider(column, Settings.NEXT_WAVE_DELAY, 1.0)
-	_limit = _add_slider(column, Settings.NEXT_WAVE_LIMIT, 1.0)
+	for key in SLIDERS:
+		_sliders[key] = _add_slider(column, key)
 	_add_page_button(column, "AUTO_BROTATO_ITEMS", "items_button_pressed")
 	_add_page_button(column, "AUTO_BROTATO_LEVEL_UPS", "weights_button_pressed")
 	_add_page_button(column, "MENU_BACK", "back_button_pressed")
@@ -54,21 +54,29 @@ func _refresh() -> void:
 	_refreshing = true
 	for key in SWITCHES:
 		_switches[key].pressed = bool(_settings.get_value(key))
-	_delay.slider.value = float(_settings.get_value(Settings.NEXT_WAVE_DELAY))
-	_limit.slider.value = float(_settings.get_value(Settings.NEXT_WAVE_LIMIT))
+	for key in SLIDERS:
+		_sliders[key].slider.value = float(_settings.get_value(key))
 	_show_numbers()
 	_refreshing = false
 
 
 func _show_numbers() -> void:
-	_delay.value.text = tr("AUTO_BROTATO_SECONDS") % int(_delay.slider.value)
-	var limit := int(_limit.slider.value)
-	_limit.value.text = str(limit) if limit > 0 else tr("AUTO_BROTATO_NO_LIMIT")
+	for key in SLIDERS:
+		var slider_row: Dictionary = _sliders[key]
+		slider_row.value.text = _number_text(key, int(slider_row.slider.value))
 
 
-func _add_slider(column: Control, key: String, step: float) -> Dictionary:
+func _number_text(key: String, value: int) -> String:
+	if key == Settings.CHOICE_DELAY_MS:
+		return tr("AUTO_BROTATO_MILLISECONDS") % value if value > 0 else tr("AUTO_BROTATO_INSTANT")
+	if key == Settings.NEXT_WAVE_DELAY:
+		return tr("AUTO_BROTATO_SECONDS") % value
+	return str(value) if value > 0 else tr("AUTO_BROTATO_NO_LIMIT")
+
+
+func _add_slider(column: Control, key: String) -> Dictionary:
 	var number_range: Array = Settings.NUMBER_RANGES[key]
-	var slider_row := Widgets.slider_row(tr(key.to_upper()), number_range[0], number_range[1], step)
+	var slider_row := Widgets.slider_row(tr(key.to_upper()), number_range[0], number_range[1], Settings.NUMBER_STEPS[key])
 	var _connected = slider_row.slider.connect("value_changed", self, "_on_slider_changed", [key])
 	column.add_child(slider_row.row)
 	return slider_row
