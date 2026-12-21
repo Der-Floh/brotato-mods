@@ -8,6 +8,8 @@ const SHOP_SCENES := ["res://ui/menus/shop/shop.tscn", "res://ui/menus/shop/coop
 const ABYSSAL_TERRORS := "abyssal_terrors"
 const NO_CHOICE := -1
 const BUTTON_DELAY_TIMEOUT := "_on_ButtonDelayTimer_timeout"
+const MUTATION_TRACKER := "P0LP0T-MutationTracker"
+const MUTATION_WINDOW_SCRIPT := "res://mods-unpacked/P0LP0T-MutationTracker/ui/mutation_summary.gd"
 
 
 static func is_wave_scene(scene: Node) -> bool:
@@ -98,6 +100,38 @@ static func offered_upgrades(container: Node) -> Array:
 	return offered
 
 
+## True once the wave ended the run, won or lost: the scene changes to the end of the run, not to the shop.
+static func is_run_over(scene: Node) -> bool:
+	return _is_flag_set(scene, "_is_run_won") or _is_flag_set(scene, "_is_run_lost")
+
+
+# --- Mutation Tracker (Workshop mod) ---
+
+## Mutation Tracker's Mutations window, which the wave scene shows on a canvas layer when something mutated
+## and waits for before it changes scene. Its nodes have generated names, so it is found by its script.
+static func mutation_window(scene: Node) -> Control:
+	if not is_wave_scene(scene) or not ModLoaderMod.is_mod_loaded(MUTATION_TRACKER):
+		return null
+	for layer in scene.get_children():
+		if not layer is CanvasLayer:
+			continue
+		for window in layer.get_children():
+			if _is_open_mutation_window(window):
+				return window
+	return null
+
+
+static func mutation_continue_button(window: Control) -> BaseButton:
+	return _button(window, "_continue_button")
+
+
+static func _is_open_mutation_window(node: Node) -> bool:
+	var script = node.get_script()
+	if not node is Control or script == null or script.resource_path != MUTATION_WINDOW_SCRIPT:
+		return false
+	return node.is_visible_in_tree() and not _is_flag_set(node, "_closed")
+
+
 # --- Shop ---
 
 static func go_button(shop: Node, player_index: int) -> BaseButton:
@@ -127,6 +161,10 @@ static func is_shop_blocked(shop: Node) -> bool:
 static func shop_content(shop: Node) -> Control:
 	var content = shop.get_node_or_null("Content")
 	return content if content is Control else null
+
+
+static func _is_flag_set(holder: Object, member: String) -> bool:
+	return member in holder and bool(holder.get(member))
 
 
 static func _button(holder: Node, member: String) -> BaseButton:

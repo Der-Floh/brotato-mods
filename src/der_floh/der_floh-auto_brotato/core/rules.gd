@@ -37,6 +37,11 @@ static func crate_action(wanted: bool, can_take: bool, auto_take: bool, auto_rec
 	return CrateAction.RECYCLE if auto_recycle else CrateAction.LEAVE
 
 
+## Whether the next wave may still be started; a limit of 0 or below means no limit.
+static func is_within_wave_limit(next_wave: int, limit: int) -> bool:
+	return limit <= 0 or next_wave <= limit
+
+
 static func weight_of(weights: Dictionary, upgrade_id: String) -> int:
 	return int(clamp(round(float(weights.get(upgrade_id, DEFAULT_WEIGHT))), NEVER_WEIGHT, DEFAULT_WEIGHT))
 

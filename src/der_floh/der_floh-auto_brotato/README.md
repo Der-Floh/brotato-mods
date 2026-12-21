@@ -13,9 +13,9 @@ Open them in the pause menu or on the title screen with the **Auto Brotato** but
 | Recycle unwanted crate items | Off | Recycles crate items you crossed out, and cursed-only items that aren't cursed enough |
 | Take wanted crate items | Off | Takes every other crate item |
 | Pick level-ups | Off | Picks one of the offered level-ups by their weights |
-| Start the next wave | Off | Presses Go in the shop |
+| Start the next wave | Off | Presses Go in the shop, and Continue on Mutation Tracker's window |
 | Choice delay | `0 ms` | How long each crate item and level-up stays on screen before it is answered, up to 1000 ms; `0` answers each one the moment it shows |
-| Next wave delay | `0 s` | Waits up to 10 seconds first, with a countdown above the Go button; Esc cancels it for this shop |
+| Next wave delay | `0 s` | Waits up to 10 seconds first, with a countdown above the button; Esc cancels it for that screen |
 | Last wave to start | `0` | Stops starting waves after this wave, up to wave 1000; `0` never stops |
 
 ### Crate items
@@ -40,8 +40,10 @@ At the default of `0 ms`, crate items and level-ups are answered one per frame, 
 
 The shop after wave 19 offers endless mode, so Auto Brotato leaves the choice to you there. It also doesn't start a wave when a saved run continues in the shop.
 
+With [Mutation Tracker](https://steamcommunity.com/sharedfiles/filedetails/?id=3838181407) installed, its Mutations window shows between the level-ups and the shop after a wave in which something mutated. Auto Brotato presses its Continue after the same countdown as the Go button, so Esc keeps it open for as long as you like. The window after the final wave is left to you.
+
 ## Compatibility
 
-- Brotato 1.2.0.4 with its built-in mod loader 6.3.0.
+- Brotato 1.2.0.4 and 1.2.0.7 with its built-in mod loader 6.3.0.
 - Its texts are in English, whatever language the game is set to.
 - No game script is replaced or extended, which keeps it compatible with mods that change the same screens.

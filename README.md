@@ -30,18 +30,19 @@ Every mod in this repository has its own README with all its settings, linked fr
 
 Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3846794587).
 
-Takes over the routine clicks at the end of a wave: it recycles crate items you don't want, takes the ones you do, picks level-ups by weight and starts the next wave, after an optional countdown that Esc cancels. Each of the four is switched on and off on its own, and all are off until you switch them on. It only presses the game's own buttons, so everything after the click works as if you had clicked yourself.
+Takes over the routine clicks at the end of a wave: it recycles crate items you don't want, takes the ones you do, picks level-ups by weight and starts the next wave, after an optional countdown that Esc cancels. Each of the four is switched on and off on its own, and all are off until you switch them on. Crate items and level-ups are answered the moment they show, or after a choice delay you set. It only presses the game's own buttons, so everything after the click works as if you had clicked yourself; with Mutation Tracker, it also continues its Mutations window.
 
-Open the settings with the **Auto Brotato** button in the pause menu or on the title screen; with dami's or Oudstand's Mod Options, the switches and sliders also appear under Options → Mods. The **Crate items** page sets which items are recycled, and the **Level-ups** page how likely each level-up is picked.
+Open the settings with the **Auto Brotato** button in the pause menu or on the title screen; with dami's or Oudstand's Mod Options, the switches and sliders also appear under Options → Mods. The **Crate items** page sets which items are recycled, and the **Level-ups** page how likely each level-up is picked; **Set all to 0** there leaves every level-up to you until you raise the ones you want.
 
 | Setting | Default | Description |
 | --- | --- | --- |
 | Recycle unwanted crate items | Off | Recycles crate items you crossed out, and cursed-only items that aren't cursed enough |
 | Take wanted crate items | Off | Takes every other crate item |
 | Pick level-ups | Off | Picks one of the offered level-ups by their weights |
-| Start the next wave | Off | Presses Go in the shop |
-| Next wave delay | `0 s` | Waits up to 10 seconds first, with a countdown above the Go button; Esc cancels it for this shop |
-| Last wave to start | `0` | Stops starting waves after this wave; `0` never stops |
+| Start the next wave | Off | Presses Go in the shop, and Continue on Mutation Tracker's window |
+| Choice delay | `0 ms` | How long each crate item and level-up stays on screen before it is answered, up to 1000 ms; `0` answers each one the moment it shows |
+| Next wave delay | `0 s` | Waits up to 10 seconds first, with a countdown above the button; Esc cancels it for that screen |
+| Last wave to start | `0` | Stops starting waves after this wave, up to wave 1000; `0` never stops |
 
 ---
 

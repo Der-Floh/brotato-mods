@@ -5,11 +5,13 @@ extends Node
 const MOD_ID := "der_floh-auto_brotato"
 const SETTINGS_META := "der_floh_auto_brotato_settings"
 const AUTOMATOR_META := "der_floh_auto_brotato_shop"
+const MUTATION_WINDOW_META := "der_floh_auto_brotato_mutation_window"
 const Translations := preload("res://mods-unpacked/der_floh-auto_brotato/core/translations.gd")
 const Settings := preload("res://mods-unpacked/der_floh-auto_brotato/core/settings.gd")
 const GameAccess := preload("res://mods-unpacked/der_floh-auto_brotato/core/game_access.gd")
 const EndWaveAutomator := preload("res://mods-unpacked/der_floh-auto_brotato/automation/end_wave_automator.gd")
 const ShopAutomator := preload("res://mods-unpacked/der_floh-auto_brotato/automation/shop_automator.gd")
+const MutationWindowAutomator := preload("res://mods-unpacked/der_floh-auto_brotato/automation/mutation_window_automator.gd")
 const Injector := preload("res://mods-unpacked/der_floh-auto_brotato/ui/injector.gd")
 const DamiBridge := preload("res://mods-unpacked/der_floh-auto_brotato/bridges/dami_bridge.gd")
 const OudstandBridge := preload("res://mods-unpacked/der_floh-auto_brotato/bridges/oudstand_bridge.gd")
@@ -17,6 +19,7 @@ const OudstandBridge := preload("res://mods-unpacked/der_floh-auto_brotato/bridg
 var _settings: Node
 var _end_wave: Reference
 var _shop: Reference
+var _mutation_window: Reference
 var _injector: Reference
 var _bridges := []
 var _scene_id := 0
@@ -35,6 +38,8 @@ func _ready() -> void:
 	_end_wave = EndWaveAutomator.new(_settings)
 	_shop = ShopAutomator.new(_settings)
 	Engine.set_meta(AUTOMATOR_META, _shop)
+	_mutation_window = MutationWindowAutomator.new(_settings)
+	Engine.set_meta(MUTATION_WINDOW_META, _mutation_window)
 	_injector = Injector.new(_settings)
 	var _connected = _settings.connect("changed", self, "_on_settings_changed")
 	call_deferred("_connect_bridges")
@@ -51,6 +56,7 @@ func _process(delta: float) -> void:
 	if GameAccess.is_wave_scene(scene):
 		if not paused:
 			_end_wave.tick(scene)
+		_mutation_window.tick(scene, delta, paused)
 	elif GameAccess.is_shop_scene(scene):
 		_shop.tick(delta, paused)
 
@@ -68,6 +74,7 @@ func _on_scene_changed(scene: Node) -> void:
 
 func _on_settings_changed(_key: String, _source: String) -> void:
 	_shop.on_settings_changed()
+	_mutation_window.on_settings_changed()
 
 
 # Deferred until the mod loader is ready, so the options libraries have built their nodes.
@@ -85,6 +92,10 @@ static func settings() -> Node:
 
 static func shop_automator() -> Reference:
 	return Engine.get_meta(AUTOMATOR_META) if Engine.has_meta(AUTOMATOR_META) else null
+
+
+static func mutation_window_automator() -> Reference:
+	return Engine.get_meta(MUTATION_WINDOW_META) if Engine.has_meta(MUTATION_WINDOW_META) else null
 
 
 static func get_auto_recycle_crate_items() -> bool:

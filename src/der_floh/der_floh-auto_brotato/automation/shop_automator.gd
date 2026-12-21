@@ -5,17 +5,16 @@ extends Reference
 
 const GameAccess := preload("res://mods-unpacked/der_floh-auto_brotato/core/game_access.gd")
 const Settings := preload("res://mods-unpacked/der_floh-auto_brotato/core/settings.gd")
-const CountdownInput := preload("res://mods-unpacked/der_floh-auto_brotato/automation/countdown_input.gd")
-const COUNTDOWN_FONT := "res://resources/fonts/actual/base/font_40_outline_thick.tres"
+const Rules := preload("res://mods-unpacked/der_floh-auto_brotato/core/rules.gd")
+const Countdown := preload("res://mods-unpacked/der_floh-auto_brotato/automation/countdown.gd")
+const COUNTDOWN_TEXT := "AUTO_BROTATO_COUNTDOWN"
+const WAIT_TEXT := "AUTO_BROTATO_COUNTDOWN_WAIT"
 
 var _settings: Node
+var _countdown := Countdown.new()
 var _shop: Node
 var _resumed := false
 var _cancelled := false
-var _counting := false
-var _remaining := 0.0
-var _labels := []
-var _input: Node
 
 
 func _init(settings: Node) -> void:
@@ -23,7 +22,7 @@ func _init(settings: Node) -> void:
 
 
 func on_shop_entered(shop: Node, resumed: bool) -> void:
-	_stop()
+	_countdown.stop()
 	_shop = shop
 	_resumed = resumed
 	_cancelled = false
@@ -31,55 +30,45 @@ func on_shop_entered(shop: Node, resumed: bool) -> void:
 
 
 func on_shop_left() -> void:
-	_stop()
+	_countdown.stop()
 	_shop = null
 
 
 func on_settings_changed() -> void:
 	if not is_instance_valid(_shop) or _cancelled:
 		return
-	if not _counting:
+	if not _countdown.is_running():
 		_start_if_wanted()
 	elif not _settings.get_value(Settings.AUTO_NEXT_WAVE):
-		_stop()
+		_countdown.stop()
 
 
 func tick(delta: float, paused: bool) -> void:
-	if not _counting or not is_instance_valid(_shop) or paused:
+	if not _countdown.is_running() or not is_instance_valid(_shop) or paused:
 		return
-	if is_instance_valid(_input) and _input.cancelled:
+	if _countdown.was_cancelled():
 		_cancelled = true
-		_stop()
+		_countdown.stop()
 		return
-	var blocked := GameAccess.is_shop_blocked(_shop)
-	if is_instance_valid(_input):
-		_input.passthrough = blocked
-	if blocked:
-		_show_text(tr("AUTO_BROTATO_COUNTDOWN_WAIT"))
+	if GameAccess.is_shop_blocked(_shop):
+		_countdown.hold(tr(WAIT_TEXT))
 		return
-	if _remaining > 0.0:
-		_remaining = max(0.0, _remaining - delta)
-		_show_text(tr("AUTO_BROTATO_COUNTDOWN") % int(ceil(_remaining)))
-		return
-	_press_go_buttons()
-	_stop()
+	if _countdown.advance(delta):
+		_press_go_buttons()
+		_countdown.stop()
 
 
 func is_counting() -> bool:
-	return _counting
+	return _countdown.is_running()
 
 
 func remaining_seconds() -> float:
-	return _remaining
+	return _countdown.remaining_seconds()
 
 
 func _start_if_wanted() -> void:
-	if not _should_start():
-		return
-	_counting = true
-	_remaining = float(_settings.get_value(Settings.NEXT_WAVE_DELAY))
-	if _remaining > 0.0:
-		_show_countdown()
+	if _should_start():
+		_countdown.start(float(_settings.get_value(Settings.NEXT_WAVE_DELAY)), _go_buttons(), _shop, COUNTDOWN_TEXT)
 
 
 func _should_start() -> bool:
@@ -88,8 +77,16 @@ func _should_start() -> bool:
 	# Pressing Go in the shop that offers endless mode would silently decide against it.
 	if RunData.should_show_endless_button():
 		return false
-	var limit := int(_settings.get_value(Settings.NEXT_WAVE_LIMIT))
-	return limit <= 0 or RunData.get_next_wave() <= limit
+	return Rules.is_within_wave_limit(RunData.get_next_wave(), int(_settings.get_value(Settings.NEXT_WAVE_LIMIT)))
+
+
+func _go_buttons() -> Array:
+	var buttons := []
+	for player_index in GameAccess.player_count():
+		var button := GameAccess.go_button(_shop, player_index)
+		if button != null:
+			buttons.append(button)
+	return buttons
 
 
 func _press_go_buttons() -> void:
@@ -103,43 +100,3 @@ func _press_go_buttons() -> void:
 			FocusEmulatorSignal.emit(button, "pressed", player_index)
 		else:
 			button.emit_signal("pressed")
-
-
-func _show_countdown() -> void:
-	for player_index in GameAccess.player_count():
-		var button := GameAccess.go_button(_shop, player_index)
-		if button == null or not button.get_parent() is BoxContainer:
-			continue
-		var label := _new_label()
-		var box: Node = button.get_parent()
-		box.add_child(label)
-		box.move_child(label, button.get_index())
-		_labels.append(label)
-	_input = CountdownInput.new()
-	_shop.add_child(_input)
-	_show_text(tr("AUTO_BROTATO_COUNTDOWN") % int(ceil(_remaining)))
-
-
-func _show_text(text: String) -> void:
-	for label in _labels:
-		if is_instance_valid(label):
-			label.text = "%s\n%s" % [text, tr("AUTO_BROTATO_COUNTDOWN_HINT")]
-
-
-func _stop() -> void:
-	_counting = false
-	for label in _labels:
-		if is_instance_valid(label):
-			label.queue_free()
-	_labels.clear()
-	if is_instance_valid(_input):
-		_input.queue_free()
-	_input = null
-
-
-static func _new_label() -> Label:
-	var label := Label.new()
-	label.align = Label.ALIGN_CENTER
-	if ResourceLoader.exists(COUNTDOWN_FONT):
-		label.add_font_override("font", load(COUNTDOWN_FONT))
-	return label

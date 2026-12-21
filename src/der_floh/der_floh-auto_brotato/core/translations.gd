@@ -35,6 +35,7 @@ const TEXTS := {
 	"AUTO_BROTATO_CURSE_BONUS": "Curse bonus",
 	"AUTO_BROTATO_COUNTDOWN": "Next wave in %d s",
 	"AUTO_BROTATO_COUNTDOWN_WAIT": "Next wave when this closes",
+	"AUTO_BROTATO_CONTINUE_COUNTDOWN": "Continuing in %d s",
 	"AUTO_BROTATO_COUNTDOWN_HINT": "Esc to cancel",
 }
 

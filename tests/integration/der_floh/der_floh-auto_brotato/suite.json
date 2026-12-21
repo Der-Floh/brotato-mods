@@ -9,6 +9,11 @@
             "name": "with-oudstand-mod-options",
             "third_party": ["Oudstand-ModOptions"],
             "tests": ["test_bridges.gd", "test_menus.gd", "test_settings.gd"]
+        },
+        {
+            "name": "with-mutation-tracker",
+            "third_party": ["P0LP0T-MutationTracker"],
+            "tests": ["test_mutation_tracker.gd", "test_next_wave.gd", "test_stacked.gd"]
         }
     ]
 }

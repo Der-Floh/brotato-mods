@@ -1,6 +1,6 @@
 extends "res://mods-unpacked/der_floh-test_harness/integration_test.gd"
 
-# The decisions on their own: weighted level-up picks and whether a crate item is wanted.
+# The decisions on their own: weighted level-up picks, whether a crate item is wanted and the wave limit.
 
 const RULES_PATH := "res://mods-unpacked/der_floh-auto_brotato/core/rules.gd"
 const DRAWS := 10000
@@ -64,3 +64,9 @@ func test_crate_actions():
 	expect_eq(rules.crate_action(true, true, false, true), leave, "wanted with taking off")
 	expect_eq(rules.crate_action(false, true, true, true), recycle, "unwanted")
 	expect_eq(rules.crate_action(false, true, true, false), leave, "unwanted with recycling off")
+
+
+func test_the_wave_limit_includes_its_own_wave():
+	expect(rules.is_within_wave_limit(5, 0), "no limit")
+	expect(rules.is_within_wave_limit(5, 5), "the limit's own wave")
+	expect(not rules.is_within_wave_limit(6, 5), "the wave after the limit")

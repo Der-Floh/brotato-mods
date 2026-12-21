@@ -6,6 +6,8 @@
 
 - A choice delay sets how long a crate item or level-up stays on screen before it is answered, from instant up to a second; it is also in dami's and Oudstand's Mod Options.
 - The level-up page has a Set all to 0 button, so no level-up is picked until you raise the ones you want.
+- Start the next wave also continues Mutation Tracker's Mutations window, after the same countdown as the Go button.
+- Works with Brotato 1.2.0.7.
 
 ### Changed
 
