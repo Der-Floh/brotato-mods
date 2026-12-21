@@ -10,6 +10,7 @@
 ### Changed
 
 - Crate items and level-ups are answered the moment they show, one per frame, instead of about every quarter of a second; the choice delay brings back a slower pace.
+- The last wave to start goes up to 1000 instead of 200.
 
 ## [1.0.0] – 2026-11-27
 

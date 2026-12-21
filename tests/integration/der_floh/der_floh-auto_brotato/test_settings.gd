@@ -5,6 +5,7 @@ extends "res://mods-unpacked/der_floh-test_harness/integration_test.gd"
 const MOD_ID := "der_floh-auto_brotato"
 const SWITCHES := ["auto_recycle_crate_items", "auto_take_crate_items", "auto_pick_level_ups", "auto_start_next_wave"]
 const USER_CONFIG_PATH := "user://configs/der_floh-auto_brotato/user.json"
+const SETTINGS_PATH := "res://mods-unpacked/der_floh-auto_brotato/core/settings.gd"
 
 
 func test_everything_starts_switched_off():
@@ -36,10 +37,25 @@ func test_numbers_stay_in_their_range():
 	expect_eq(mod(MOD_ID).get_next_wave_delay(), 10.0, "a delay above 10 s")
 	use_setting(MOD_ID, "next_wave_limit", 2.6)
 	expect_eq(mod(MOD_ID).get_next_wave_limit(), 3.0, "a fractional wave limit")
+	use_setting(MOD_ID, "next_wave_limit", 999.0)
+	expect_eq(mod(MOD_ID).get_next_wave_limit(), 999.0, "a wave limit near the top")
+	use_setting(MOD_ID, "next_wave_limit", 1500.0)
+	expect_eq(mod(MOD_ID).get_next_wave_limit(), 1000.0, "a wave limit above 1000")
 	use_setting(MOD_ID, "choice_delay_ms", 5000.0)
 	expect_eq(mod(MOD_ID).get_choice_delay_ms(), 1000.0, "a choice delay above 1000 ms")
 	use_setting(MOD_ID, "choice_delay_ms", 237.0)
 	expect_eq(mod(MOD_ID).get_choice_delay_ms(), 250.0, "a choice delay between two 50 ms steps")
+
+
+# dami's sliders come from the manifest's schema; the mod's page and Oudstand's from settings.gd.
+func test_the_manifest_has_the_same_number_ranges():
+	var settings_script = load(SETTINGS_PATH)
+	var properties: Dictionary = ModLoaderStore.mod_data[MOD_ID].manifest.config_schema.properties
+	for key in settings_script.NUMBER_RANGES:
+		var schema: Dictionary = properties.get(key, {})
+		var number_range: Array = settings_script.NUMBER_RANGES[key]
+		var expected := [number_range[0], number_range[1], settings_script.NUMBER_STEPS[key]]
+		expect_eq([schema.get("minimum"), schema.get("maximum"), schema.get("multipleOf")], expected, key + " range and step")
 
 
 func test_a_config_from_an_older_version_gets_the_settings_added_since():

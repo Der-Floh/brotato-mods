@@ -67,7 +67,7 @@
                         "title": "NEXT_WAVE_LIMIT",
                         "type": "number",
                         "minimum": 0.0,
-                        "maximum": 200.0,
+                        "maximum": 1000.0,
                         "multipleOf": 1.0,
                         "format": "%d",
                         "default": 0.0

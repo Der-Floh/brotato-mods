@@ -16,7 +16,7 @@ Open them in the pause menu or on the title screen with the **Auto Brotato** but
 | Start the next wave | Off | Presses Go in the shop |
 | Choice delay | `0 ms` | How long each crate item and level-up stays on screen before it is answered, up to 1000 ms; `0` answers each one the moment it shows |
 | Next wave delay | `0 s` | Waits up to 10 seconds first, with a countdown above the Go button; Esc cancels it for this shop |
-| Last wave to start | `0` | Stops starting waves after this wave; `0` never stops |
+| Last wave to start | `0` | Stops starting waves after this wave, up to wave 1000; `0` never stops |
 
 ### Crate items
 
